@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h3>Outbox</h3>
+        {% for msg in messages %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h6 class="card-subtitle mb-2 text-muted">To: @{{ msg.recipient.username }}</h6>
+                    <small class="text-muted">{{ msg.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                <p class="card-text">{{ msg.content }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">No sent messages.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

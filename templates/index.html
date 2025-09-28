@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  /* ฟอนต์ราคาขนาดใหญ่ */
+  .price-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    transition: all 0.3s ease;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 768px) {
+    .price-value {
+      font-size: 2rem !important;
+    }
+    .card-body .d-flex {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-body .d-flex > * {
+      text-align: right;
+    }
+    .price-icon {
+      margin-left: 0 !important;
+      margin-top: 4px;
+      display: inline-block;
+    }
+  }
+
+  .price-up {
+    color: #10b981 !important; /* green */
+    animation: pulseUp 0.8s ease-in-out;
+  }
+
+  .price-down {
+    color: #ef4444 !important; /* red */
+    animation: pulseDown 0.8s ease-in-out;
+  }
+
+  @keyframes pulseUp {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes pulseDown {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+
+  .price-icon {
+    margin-left: 8px;
+    font-size: 1.2rem;
+  }
+
+  @media (max-width: 576px) {
+    .form-control { font-size: 1rem; padding: 10px; }
+    .btn { padding: 10px 16px; font-size: 1rem; }
+    .card { margin-bottom: 16px; }
+    .pagination .page-link { padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+  }
+
+  .card-text { word-wrap: break-word; white-space: pre-line; }
+  .img-fluid { max-width: 100%; height: auto; }
+  .divider { border-top: 1px dashed #4b5563; margin: 1.5rem 0; }
+
+  /* สถานะรออนุมัติ */
+  .pending-badge {
+    font-size: 0.85rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+
+  /* ไอคอนข้อมูล */
+  .info-icon {
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: #9ca3af;
+  }
+  .info-icon:hover {
+    color: #6b7280;
+  }
+</style>
+
+<div class="container-fluid px-3 px-md-0">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+
+      <!-- Bitcoin Price Card -->
+      <div class="card mb-4 bg-gray-800 border border-yellow-500 shadow-sm">
+        <div class="card-header bg-yellow-600 text-white py-3">
+          <h5 class="mb-0 text-center">💰 ราคาบิตคอยน์วันนี้</h5>
+        </div>
+        <div class="card-body py-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <span class="text-yellow-400 fw-medium">Bitcoin (BTC)</span>
+            <span class="price-value fw-bold" id="btc-price">กำลังโหลด...</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="text-blue-400 fw-medium">USDT (THB)</span>
+            <span class="price-value fw-bold" id="usdt-price">กำลังโหลด...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gold Price Card (Now PAXG) -->
+      <div class="card mb-4 bg-gray-800 border border-amber-500 shadow-sm">
+        <div class="card-header bg-amber-600 text-white py-3">
+          <h5 class="mb-0 text-center">🥇 ราคา ทองคำที่ราคาสะท้อนตลาดโลก (ไม่ใช่ราคา สมค.ทองคำ ประเทศไทย) </h5>
+        </div>
+        <div class="card-body py-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <span class="text-amber-400 fw-medium">XAU/USD</span>
+            <span class="price-value fw-bold" id="gold-price-usd">กำลังโหลด...</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <span class="text-green-400 fw-medium">
+              บาททอง (15.244 กรัม)
+              <i class="fas fa-info-circle info-icon ms-1" 
+                 data-bs-toggle="tooltip" 
+                 title="หน่วยน้ำหนักทองคำแบบไทย — สร้อยทองมักบอกเป็น 'บาท' เช่น สร้อย 2 บาท = 30.488 กรัม"></i>
+            </span>
+            <span class="price-value fw-bold" id="gold-price-per-baht">กำลังโหลด...</span>
+          </div>
+          <div class="d-flex justify-content-between align-items-start">
+            <span class="text-blue-400 fw-medium">
+              บาทต่อกรัม
+              <i class="fas fa-info-circle info-icon ms-1" 
+                 data-bs-toggle="tooltip" 
+                 title="ราคาทองคำ 1 กรัม เป็นเงินกี่บาท — ใช้คำนวณน้ำหนักเล็กๆ หรือเปรียบเทียบกับตลาดโลก"></i>
+            </span>
+            <span class="price-value fw-bold" id="gold-price-per-gram">กำลังโหลด...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ฟอร์มโพสต์ -->
+      {% if current_user.is_authenticated %}
+      <div class="card mb-4 bg-gray-800 border border-pink-500 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title text-pink-400 mb-3">โพสต์ความคิดเห็น</h5>
+          <form method="POST" action="{{ url_for('post') }}" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.content(class="form-control bg-gray-900 text-white border-pink-500", rows="3", placeholder="เขียนข้อความที่นี่...") }}
+              {% if form.content.errors %}
+              <div class="text-danger mt-1">
+                {% for error in form.content.errors %}
+                <small>{{ error }}</small><br>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.image.label(class="form-label text-pink-300") }}
+              {{ form.image(class="form-control bg-gray-900 text-white border-pink-500") }}
+            </div>
+            {{ form.submit(class="btn btn-primary w-100 py-2 bg-pink-500 hover:bg-pink-600 border-0 fw-bold") }}
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <div class="alert alert-info bg-gray-700 border border-gray-600 text-white text-center mb-4 py-3">
+        🔐 กรุณาเข้าสู่ระบบเพื่อโพสต์ข้อความ
+      </div>
+      {% endif %}
+
+      <!-- ลิสต์โพสต์ -->
+      <h4 class="mb-3 text-pink-400 text-center text-lg-start">โพสต์ล่าสุด</h4>
+      {% for post in posts_pagination.items %}
+        {% if post.approved or (current_user.is_authenticated and post.author == current_user) %}
+      <div class="card mb-3 bg-gray-800 
+        {% if not post.approved %}border border-yellow-500{% else %}border border-gray-700{% endif %} 
+        shadow-sm">
+        <div class="card-body">
+          {% if not post.approved %}
+          <div class="pending-badge">
+            <i class="fas fa-clock me-1"></i>รอการอนุมัติ
+          </div>
+          {% endif %}
+
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <h6 class="card-subtitle text-muted m-0">@{{ post.author.username }}</h6>
+            <small class="text-muted">{{ post.timestamp.strftime('%d %b %Y %H:%M') }}</small>
+          </div>
+          <p class="card-text mb-3">{{ post.content }}</p>
+          {% if post.image_filename %}
+          <div class="text-center my-2">
+            <img src="{{ url_for('uploaded_file', filename=post.image_filename) }}" 
+                 class="img-fluid rounded 
+                 {% if not post.approved %}border border-yellow-500{% else %}border border-pink-500{% endif %}"
+                 style="max-height: 300px; object-fit: cover; width: auto; max-width: 100%;">
+          </div>
+          {% endif %}
+          {% if current_user.is_authenticated %}
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <!-- ปุ่ม Like -->
+            <a href="{{ url_for('like', post_id=post.id) }}" class="btn btn-sm btn-outline-pink flex-grow-1">
+              ❤️ ถูกใจ ({{ post.likes }})
+            </a>
+
+            <!-- ปุ่มลบโพสต์ (สำหรับเจ้าของหรือแอดมิน) -->
+            {% if current_user.id == post.author.id or current_user.level == 9 %}
+            <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" class="flex-grow-1">
+              <button type="submit" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('คุณแน่ใจหรือไม่ที่จะลบโพสต์นี้?')">
+                🗑️ ลบโพสต์
+              </button>
+            </form>
+            {% endif %}
+
+            <!-- ✅ ปุ่มอนุมัติ (เฉพาะแอดมิน และโพสต์ยังไม่อนุมัติ) -->
+            {% if current_user.level == 9 and not post.approved %}
+            <a href="{{ url_for('approve_post', post_id=post.id) }}" 
+               class="btn btn-sm btn-outline-success flex-grow-1"
+               onclick="return confirm('อนุมัติโพสต์นี้หรือไม่?')">
+              ✅ อนุมัติโพสต์
+            </a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+        {% endif %}
+      {% else %}
+      <div class="alert alert-info bg-gray-700 border border-gray-600 text-white text-center py-3">
+        ยังไม่มีโพสต์ — มาเป็นคนแรกกันเถอะ!
+      </div>
+      {% endfor %}
+
+      <!-- Pagination -->
+      {% if posts_pagination.pages > 1 %}
+      <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% if posts_pagination.has_prev %}
+          <li class="page-item">
+            <a class="page-link px-3 py-2" href="{{ url_for(request.endpoint, page=posts_pagination.prev_num) }}">ก่อนหน้า</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link px-3 py-2">ก่อนหน้า</span></li>
+          {% endif %}
+
+          {% for page_num in posts_pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+            {% if page_num %}
+              {% if page_num == posts_pagination.page %}
+              <li class="page-item active"><span class="page-link px-3 py-2">{{ page_num }}</span></li>
+              {% else %}
+              <li class="page-item"><a class="page-link px-3 py-2" href="{{ url_for(request.endpoint, page=page_num) }}">{{ page_num }}</a></li>
+              {% endif %}
+            {% else %}
+              <li class="page-item disabled"><span class="page-link px-3 py-2">…</span></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if posts_pagination.has_next %}
+          <li class="page-item">
+            <a class="page-link px-3 py-2" href="{{ url_for(request.endpoint, page=posts_pagination.next_num) }}">ถัดไป</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link px-3 py-2">ถัดไป</span></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript ดึงราคาบิตคอยน์และ PAXG -->
+<script>
+let lastBtcPrice = null;
+let lastUsdtPrice = null;
+let lastPAXGPriceUSD = null;
+let lastPAXGPricePerBaht = null;   // ✅ สำหรับ "บาททอง"
+let lastPAXGPricePerGram = null;   // ✅ สำหรับ "บาทต่อกรัม"
+
+async function fetchBitcoinPrice() {
+  try {
+    const btcRes = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT');
+    if (!btcRes.ok) throw new Error('BTC API failed');
+    const btcData = await btcRes.json();
+    const btcPriceUSD = parseFloat(btcData.price);
+
+    const thbRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=thb');
+    if (!thbRes.ok) throw new Error('USDT/THB API failed');
+    const thbData = await thbRes.json();
+    const usdtToThb = thbData.tether.thb;
+
+    const btcPriceTHB = btcPriceUSD * usdtToThb;
+    const usdtPriceTHB = usdtToThb;
+
+    updatePrice('btc-price', btcPriceTHB, lastBtcPrice, 'THB');
+    updatePrice('usdt-price', usdtPriceTHB, lastUsdtPrice, 'THB');
+
+    lastBtcPrice = btcPriceTHB;
+    lastUsdtPrice = usdtPriceTHB;
+
+  } catch (error) {
+    console.error("Error fetching BTC price:", error);
+    document.getElementById('btc-price').textContent = '❌ โหลดไม่ได้';
+    document.getElementById('usdt-price').textContent = '❌ โหลดไม่ได้';
+  }
+}
+
+// ✅ ฟังก์ชัน: ดึงราคา PAXG/USDT จาก Binance
+async function fetchPAXGPrice() {
+  try {
+    // ดึงราคา PAXG/USDT
+    const paxgRes = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
+    if (!paxgRes.ok) throw new Error('PAXG API failed');
+    const paxgData = await paxgRes.json();
+    const paxgPriceUSD = parseFloat(paxgData.price);
+
+    // ดึงค่า USDT/THB เพื่อแปลงเป็นบาท
+    const thbRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=thb');
+    if (!thbRes.ok) throw new Error('USDT/THB API failed');
+    const thbData = await thbRes.json();
+    const usdtToThb = thbData.tether.thb;
+
+    // แปลงเป็นบาทต่อกรัม
+    const gramsPerOz = 31.1035;
+    const paxgPricePerGramTHB = (paxgPriceUSD * usdtToThb) / gramsPerOz;
+
+    // แปลงเป็น "บาทต่อบาททอง" (1 บาททอง = 15.244 กรัม)
+    const bahtPerBahtGold = 15.244;
+    const paxgPricePerBahtGoldTHB = paxgPricePerGramTHB * bahtPerBahtGold;
+
+    // ✅ อัปเดต UI ทั้ง 3 ค่า
+    updatePrice('gold-price-usd', paxgPriceUSD, lastPAXGPriceUSD, 'USD');
+    updatePrice('gold-price-per-baht', paxgPricePerBahtGoldTHB, lastPAXGPricePerBaht, 'THB');
+    updatePrice('gold-price-per-gram', paxgPricePerGramTHB, lastPAXGPricePerGram, 'THB');
+
+    // เก็บค่าเก่าสำหรับตรวจการเปลี่ยนแปลง
+    lastPAXGPriceUSD = paxgPriceUSD;
+    lastPAXGPricePerBaht = paxgPricePerBahtGoldTHB;
+    lastPAXGPricePerGram = paxgPricePerGramTHB;
+
+  } catch (error) {
+    console.error("Error fetching PAXG price:", error);
+    document.getElementById('gold-price-usd').textContent = '❌ โหลดไม่ได้';
+    document.getElementById('gold-price-per-baht').textContent = '❌ โหลดไม่ได้';
+    document.getElementById('gold-price-per-gram').textContent = '❌ โหลดไม่ได้';
+  }
+}
+
+function updatePrice(elementId, newValue, oldValue, currencyType) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+
+  element.classList.remove('price-up', 'price-down');
+
+  let formattedPrice;
+  if (currencyType === 'USD') {
+    formattedPrice = `$${newValue.toFixed(2)}`;
+  } else {
+    formattedPrice = newValue.toLocaleString('th-TH', { 
+      style: 'currency', 
+      currency: 'THB', 
+      minimumFractionDigits: 2 
+    });
+  }
+
+  element.textContent = formattedPrice;
+
+  const tolerance = 0.01;
+  if (oldValue !== null && Math.abs(newValue - oldValue) > tolerance) {
+    if (newValue > oldValue) {
+      element.classList.add('price-up');
+      element.innerHTML += ' <i class="fas fa-arrow-up price-icon"></i>';
+    } else if (newValue < oldValue) {
+      element.classList.add('price-down');
+      element.innerHTML += ' <i class="fas fa-arrow-down price-icon"></i>';
+    }
+  }
+}
+
+// เรียกครั้งแรกทันที
+fetchBitcoinPrice();
+fetchPAXGPrice();
+
+// อัปเดตทุก 10 วินาที
+setInterval(() => {
+  fetchBitcoinPrice();
+  fetchPAXGPrice();
+}, 10000);
+
+// เปิดใช้งาน Tooltip (ถ้ามี Bootstrap)
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+  }
+});
+</script>
+
+<!-- Font Awesome สำหรับไอคอน -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

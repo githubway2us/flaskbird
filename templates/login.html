@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* ทำให้ input และ textarea ตัวอักษรสีดำ */
+    .form-control {
+        color: rgb(231, 6, 126);
+    }
+
+    /* เพิ่มเงาให้ card */
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 8px 12px rgba(245, 23, 108, 0.5);
+    }
+
+    /* ปรับหัวเรื่อง */
+    .card-title {
+        font-weight: 600;
+        font-size: 1.6rem;
+    }
+
+    /* ปรับปุ่มให้ดูทันสมัย */
+    .btn-success {
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(253, 17, 179, 0.15);
+    }
+
+    /* ลิงก์ login */
+    .text-center small a {
+        text-decoration: none;
+        color: #198754;
+        font-weight: 500;
+    }
+
+    .text-center small a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card">
+            <div class="card-body p-4">
+                <h3 class="card-title text-center mb-4">Login</h3>
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control") }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.email.errors %}{{ error }}<br>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control") }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.password.errors %}{{ error }}<br>{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary w-100") }}
+                </form>
+
+                <div class="text-center mt-3">
+                    <small>Don't have an account? <a href="{{ url_for('register') }}">Sign up</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

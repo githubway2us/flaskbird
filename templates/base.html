@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🐦 FlaskBird — PUK Edition v.2.0.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+    .form-control {
+        color: rgb(154, 8, 95);
+    }
+    body { font-family: 'Press Start 2P', cursive; background: linear-gradient(135deg,#1a202c,#2d3748); overflow-x:hidden; }
+
+    /* Floating Emoji & Confetti */
+    .floating { position:absolute; animation: float linear infinite; }
+    @keyframes float { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(180deg); } 100% { transform: translateY(0) rotate(360deg); } }
+    .confetti { position:absolute; font-size:1.5rem; animation: confettiFall linear infinite; }
+    @keyframes confettiFall { 0% { transform: translateY(-50px) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
+
+    /* Neon & Blink */
+    .neon-text { text-shadow: 0 0 5px #ff6fff,0 0 10px #ff6fff,0 0 20px #ff6fff; }
+    .blink { animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,50%,100% { opacity: 1; } 25%,75% { opacity: 0; } }
+
+    /* Wave Emoji */
+    @keyframes wave { 0% { transform: rotate(0deg); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-8deg); } 40% { transform: rotate(14deg); } 50% { transform: rotate(-4deg); } 60% { transform: rotate(10deg); } 70% { transform: rotate(0deg); } 100% { transform: rotate(0deg); } }
+    .greeting span { display:inline-block; transform-origin:70% 70%; animation: wave 2s infinite; }
+
+    /* Mobile Adjust */
+    @media(max-width:640px){
+        .floating, .confetti { font-size: 1.2rem !important; }
+    }
+
+    /* Slow spin animation for sparkles */
+    @keyframes spin-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-spin-slow { animation: spin-slow 4s linear infinite; }
+</style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col relative">
+
+<!-- Navbar -->
+<nav class="bg-gray-800 shadow-md z-50 relative">
+  <div class="max-w-screen-lg mx-auto px-4 py-3 flex items-center justify-between flex-wrap">
+    <a href="{{ url_for('index') }}" class="text-pink-400 font-bold text-lg sm:text-xl hover:text-pink-300 transition duration-300">
+        🐦 <strong>PUKUMPEE — PUK Edition v.2.0.0</strong><br>
+      Follow new projects and join the LND journey! 🚀
+    </a>
+    <button id="menu-toggle" class="sm:hidden text-white text-xl focus:outline-none">☰</button>
+    <div id="menu" class="hidden sm:flex flex-col sm:flex-row gap-3 sm:gap-6 mt-2 sm:mt-0 w-full sm:w-auto justify-center sm:justify-end">
+        {% if current_user.is_authenticated %}
+            <span class="greeting cursor-pointer px-2 py-1 rounded-lg transition-all duration-300 transform hover:scale-110 hover:bg-pink-600 hover:text-white">
+                👋 Hello, {{ current_user.username }}
+            </span>
+            <a href="{{ url_for('inbox') }}" class="hover:text-pink-300">📥 Inbox</a>
+            <a href="{{ url_for('outbox') }}" class="hover:text-pink-300">📤 Outbox</a>
+            <a href="{{ url_for('logout') }}" class="hover:text-pink-300">🚪 Logout</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="hover:text-pink-300">🔑 Login</a>
+            <a href="{{ url_for('register') }}" class="hover:text-pink-300">🆕 Register</a>
+        {% endif %}
+    </div>
+  </div>
+</nav>
+
+<main class="flex-grow max-w-screen-lg mx-auto p-4 sm:p-6 space-y-6 relative z-10">
+
+    <!-- Clock & Temperature -->
+    <div class="flex flex-col sm:flex-row justify-between items-center bg-gray-700 bg-opacity-50 p-4 rounded-lg shadow-md space-y-2 sm:space-y-0">
+        <div class="flex items-center justify-center sm:justify-start gap-2">
+            <span class="neon-text text-sm sm:text-xl">⏰ Time:</span>
+            <span id="clock" class="text-sm sm:text-lg"></span>
+        </div>
+        <div class="flex items-center justify-center sm:justify-end gap-2">
+            <span class="neon-text text-sm sm:text-xl">🌡️ Temp:</span>
+            <span id="temperature" class="text-sm sm:text-lg">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="bg-gray-700 border border-gray-600 rounded-lg p-4 text-white text-sm sm:text-base">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Content -->
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="bg-gray-800 text-center py-4 text-gray-400 text-sm sm:text-base relative z-10">
+    <p class="blink">🚀 Powered by FlaskBird & ❤️ PUK Style</p>
+</footer>
+
+<!-- Floating Emoji & Confetti -->
+<script>
+function createFloatingEmoji() {
+    const emojis = ['🎈','🎉','✨','🪁','🦄','🍀','💖','🌟'];
+    for(let i=0;i<12;i++){
+        const span = document.createElement('span');
+        span.className = 'floating text-3xl sm:text-5xl';
+        span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        span.style.left = Math.random()*100+'vw';
+        span.style.top = Math.random()*80+'vh';
+        span.style.animationDuration = (3+Math.random()*3)+'s';
+        document.body.appendChild(span);
+    }
+}
+function createConfetti() {
+    const emojis = ['🎊','🎆','✨','💫','🪅'];
+    for(let i=0;i<15;i++){
+        const span = document.createElement('span');
+        span.className='confetti';
+        span.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+        span.style.left=Math.random()*100+'vw';
+        span.style.fontSize=(14+Math.random()*20)+'px';
+        span.style.animationDuration=(4+Math.random()*3)+'s';
+        document.body.appendChild(span);
+    }
+}
+
+// Clock
+function updateClock(){
+    const now=new Date();
+    document.getElementById('clock').textContent=now.toLocaleTimeString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// Temperature (OpenWeatherMap)
+async function updateTemperature(){
+    try{
+        const city='Bangkok';
+        const apiKey='1b5fafb48b350967ec27b1f714e7c0ce';
+        const res=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${apiKey}`);
+        const data=await res.json();
+        document.getElementById('temperature').textContent=`${data.main.temp.toFixed(1)}°C`;
+    }catch(e){document.getElementById('temperature').textContent='N/A';}
+}
+updateTemperature();
+setInterval(updateTemperature,600000);
+
+// Wave Emoji Greeting
+const greeting = document.querySelector('.greeting');
+if (greeting){
+    const emoji=greeting.textContent.trim().charAt(0);
+    const rest=greeting.textContent.trim().slice(1);
+    greeting.innerHTML=`<span>${emoji}</span>${rest}`;
+}
+
+createFloatingEmoji();
+createConfetti();
+
+// Toggle Menu Mobile
+document.getElementById('menu-toggle').addEventListener('click',()=>{
+    const menu=document.getElementById('menu');
+    menu.classList.toggle('hidden');
+});
+</script>
+
+<!-- Back Button -->
+<div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
+    <a href="{{ url_for('index') }}"
+       class="relative inline-flex items-center justify-center px-6 py-3 bg-pink-500 text-white font-bold rounded-full shadow-lg hover:scale-110 hover:bg-pink-600 transition transform duration-500 animate-bounce hover:animate-pulse">
+        🔙 Back Home
+        <span class="absolute top-0 left-0 w-full h-full pointer-events-none">
+            <span class="absolute w-2 h-2 bg-yellow-300 rounded-full animate-spin-slow" style="top:10%; left:20%;"></span>
+            <span class="absolute w-2 h-2 bg-green-300 rounded-full animate-spin-slow" style="top:50%; left:80%;"></span>
+            <span class="absolute w-2 h-2 bg-blue-300 rounded-full animate-spin-slow" style="top:70%; left:40%;"></span>
+        </span>
+    </a>
+</div>
+
+</body>
+</html>
